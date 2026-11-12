@@ -28,6 +28,23 @@ Turn on *Notification* for a task and allow notifications when the phone asks.
 - On Android, once installed, Chrome also checks a few times a day in the background (the phone decides exactly when).
 - iPhones only show reminders when the app is opened; iOS doesn't let web apps check in the background.
 
+## Good Fruit Bible (`bible/`)
+
+A personal Bible reader and listener for the Good Fruit Version, at `https://natebrown77777.github.io/brown-calendar/bible/` once Pages is on.
+
+- Home: Verse of the Day, continue reading, streak and progress, recently read
+- Bible: tap the book/chapter button to pick a book and chapter, swipe or use the arrows to change chapters, and tap verses to highlight (5 colors), bookmark, add a note, copy, share or play from that verse
+- Listen: reads aloud with your phone's voices, verse by verse, with the current verse highlighted. Includes speed (0.75–2×), previous/next verse and chapter, auto-continue, a sleep timer and voice choice
+- Search: words, "exact phrases" or references (e.g. `John 3:16`), across everything, one testament or the current book
+- Saved: highlights, bookmarks, notes, history. More: preface, translation notes, glossary, maps, display settings, backup/restore
+- **The book text is not in this public repo.** On first open, choose your `.epub` file. It's read on the phone and stored there only (IndexedDB), and the app then works offline.
+
+| File | What it is |
+| --- | --- |
+| `bible/index.html`, `bible/app.js` | The app |
+| `bible/epub.js` | Reads the .epub on the device |
+| `bible/sw.js`, `bible/manifest.webmanifest`, `bible/icons/` | Offline use and home-screen install |
+
 ## Files
 
 | File | What it is |

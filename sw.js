@@ -1,7 +1,7 @@
 /* Brown Calendar service worker: works offline and checks reminders in the background where the phone allows it. */
 importScripts("brown-core.js");
 
-const CACHE = "brown-calendar-v1";
+const CACHE = "brown-calendar-v2";
 const SHELL = [
   "./", "index.html", "brown-core.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png", "icons/badge-96.png"
@@ -26,6 +26,7 @@ self.addEventListener("fetch", e => {
   const sameOrigin = url.origin === self.location.origin;
   const isFont = url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com";
   if (!sameOrigin && !isFont) return;
+  if (sameOrigin && /\/bible(\/|$)/.test(url.pathname)) return; // the Bible app has its own service worker
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const key = req.mode === "navigate" ? "index.html" : req;
