@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Good Fruit Bible</title>
+<meta name="description" content="Your Good Fruit Version Bible: read, listen, highlight and take notes. Works offline.">
+<meta name="theme-color" content="#f7f1e6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15120e" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GF Bible">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+:root{
+  --bg:#f7f1e6; --surface:#fffcf6; --surface-2:#efe6d6; --ink:#2b2520; --muted:#7a6d5c; --line:#e2d6c2;
+  --brand:#493a28; --gold:#8a6e3d; --gold-soft:#efe2c6; --on-brand:#fffaf0; --danger:#a3321f;
+  --shadow:0 6px 24px rgba(60,40,10,.14);
+  --hl-yellow:#f8e48a; --hl-green:#bfe3a8; --hl-blue:#b5d6f2; --hl-pink:#f4bfd0; --hl-orange:#f7c99b;
+  --playing:#f3dfb4;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Liberation Serif",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  --fs:20px; --lh:1.75; --tab-h:62px;
+  color-scheme:light;
+}
+:root[data-theme="sepia"]{ --bg:#f1e4c9; --surface:#f7ecd5; --surface-2:#e6d5b4; --line:#d8c39d; --ink:#3b2e1f; }
+:root[data-theme="dark"]{
+  --bg:#15120e; --surface:#1f1b16; --surface-2:#2a251e; --ink:#ece3d3; --muted:#a7987f; --line:#3a332a;
+  --brand:#e6cf9f; --gold:#c9a46a; --gold-soft:#3b3122; --on-brand:#1b160f; --danger:#ff8f7a;
+  --shadow:0 6px 24px rgba(0,0,0,.5);
+  --hl-yellow:#6b5a17; --hl-green:#2f5326; --hl-blue:#24476a; --hl-pink:#6a2c43; --hl-orange:#6e4318;
+  --playing:#4a3b1f; color-scheme:dark;
+}
+@media (prefers-color-scheme: dark){ :root[data-theme="system"]{
+  --bg:#15120e; --surface:#1f1b16; --surface-2:#2a251e; --ink:#ece3d3; --muted:#a7987f; --line:#3a332a;
+  --brand:#e6cf9f; --gold:#c9a46a; --gold-soft:#3b3122; --on-brand:#1b160f; --danger:#ff8f7a;
+  --shadow:0 6px 24px rgba(0,0,0,.5);
+  --hl-yellow:#6b5a17; --hl-green:#2f5326; --hl-blue:#24476a; --hl-pink:#6a2c43; --hl-orange:#6e4318;
+  --playing:#4a3b1f; color-scheme:dark; } }
+
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.4;
+  -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- views ---------- */
+.view{position:fixed;inset:0;bottom:calc(var(--tab-h) + env(safe-area-inset-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding-top:env(safe-area-inset-top)}
+.page{max-width:720px;margin:0 auto;padding:12px 16px 32px}
+.page h1{font-family:var(--serif);font-weight:600;font-size:1.9rem;margin:14px 0 14px;color:var(--brand)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
+.eyebrow{font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:700;margin:0 0 8px}
+.muted{color:var(--muted)}
+.row{display:flex;align-items:center;gap:10px}
+.spacer{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 16px;border-radius:999px;
+  background:var(--surface-2);font-weight:600;font-size:.95rem}
+.btn.primary{background:var(--brand);color:var(--on-brand)}
+.btn.small{min-height:34px;padding:0 12px;font-size:.85rem}
+.btn svg{width:20px;height:20px}
+.icon-btn{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;color:var(--ink)}
+.icon-btn:active{background:var(--surface-2)}
+
+/* ---------- tab bar ---------- */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;height:calc(var(--tab-h) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);
+  display:flex;background:var(--surface);border-top:1px solid var(--line);z-index:30}
+nav.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:.7rem;font-weight:600;color:var(--muted)}
+nav.tabs button[aria-current="page"]{color:var(--brand)}
+nav.tabs button[aria-current="page"] svg{stroke-width:2.3}
+
+/* ---------- reader ---------- */
+#view-read{padding-top:0}
+.rhead{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:env(safe-area-inset-top);transition:transform .2s}
+.rhead.hide{transform:translateY(-100%)}
+.rhead .bar{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:6px;padding:8px 10px}
+.pill{display:inline-flex;align-items:center;gap:4px;height:38px;padding:0 14px;border-radius:999px;background:var(--surface-2);font-weight:700;font-size:1rem;white-space:nowrap;max-width:60vw;overflow:hidden;text-overflow:ellipsis}
+.pill svg{width:18px;height:18px}
+.pill.ver{font-weight:600;font-size:.85rem;padding:0 12px;color:var(--muted)}
+.chapter{max-width:720px;margin:0 auto;padding:10px 22px 160px;font-family:var(--serif);font-size:var(--fs);line-height:var(--lh)}
+:root[data-font="sans"] .chapter{font-family:var(--sans)}
+.chapter .bk{font-size:.8em;text-align:center;color:var(--muted);margin:16px 0 0;letter-spacing:.04em}
+.chapter .cn{font-size:3.2em;text-align:center;color:var(--brand);margin:0 0 14px;line-height:1.1;font-weight:500}
+.chapter p{margin:0;text-align:left}
+.v{border-radius:3px;cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background .2s}
+.v sup{font-family:var(--sans);font-size:.55em;font-weight:700;color:var(--gold);margin:0 .2em 0 .1em;vertical-align:.55em;line-height:0}
+:root[data-vn="off"] .v sup{display:none}
+:root[data-lines="on"] .v{display:block;margin-bottom:.35em}
+.v b{font-weight:700}
+:root[data-divine="off"] .v b{font-weight:inherit}
+:root[data-divine="red"] .v b{font-weight:inherit;color:#a3321f}
+:root[data-theme="dark"][data-divine="red"] .v b{color:#ff9a86}
+.v.sel{text-decoration:underline dotted var(--gold);text-decoration-thickness:2px;text-underline-offset:5px}
+.v.hl-yellow{background:var(--hl-yellow)} .v.hl-green{background:var(--hl-green)} .v.hl-blue{background:var(--hl-blue)}
+.v.hl-pink{background:var(--hl-pink)} .v.hl-orange{background:var(--hl-orange)}
+.v.now{background:var(--playing);box-shadow:0 0 0 2px var(--playing)}
+.v.flash{animation:flash 1.6s ease}
+@keyframes flash{0%,40%{background:var(--gold-soft)}}
+.v .mk{display:inline-flex;vertical-align:middle;color:var(--gold);margin-left:.15em}
+.v .mk svg{width:.8em;height:.8em}
+.chap-end{display:flex;justify-content:center;gap:12px;margin-top:40px;font-family:var(--sans)}
+.navfab{position:fixed;bottom:calc(var(--tab-h) + env(safe-area-inset-bottom) + 18px);width:48px;height:48px;border-radius:999px;
+  background:var(--surface);box-shadow:var(--shadow);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;z-index:6;transition:opacity .2s,transform .2s}
+.navfab.prev{left:14px}.navfab.next{right:14px}
+.navfab.hide{opacity:0;pointer-events:none;transform:translateY(20px)}
+body.playing .navfab{bottom:calc(var(--tab-h) + env(safe-area-inset-bottom) + 112px)}
+.chapter.slide-l{animation:sl .22s ease}.chapter.slide-r{animation:sr .22s ease}
+@keyframes sl{from{transform:translateX(40px);opacity:.3}}@keyframes sr{from{transform:translateX(-40px);opacity:.3}}
+
+/* ---------- audio player ---------- */
+.player{position:fixed;left:8px;right:8px;bottom:calc(var(--tab-h) + env(safe-area-inset-bottom) + 8px);z-index:25;max-width:704px;margin:0 auto;
+  background:var(--brand);color:var(--on-brand);border-radius:18px;box-shadow:var(--shadow);padding:10px 12px 8px}
+.player .top{display:flex;align-items:center;gap:8px}
+.player .ref{font-weight:700;font-size:.95rem;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player .sub{font-size:.75rem;opacity:.8}
+.player .ctl{display:flex;align-items:center;justify-content:space-between;margin-top:4px}
+.player .icon-btn{color:var(--on-brand)}
+.player .icon-btn:active{background:rgba(255,255,255,.15)}
+.player .play{width:52px;height:52px;background:var(--on-brand);color:var(--brand)}
+.player .play svg{width:28px;height:28px;fill:currentColor;stroke:none}
+.player .speed{min-width:52px;height:34px;border-radius:999px;border:1.5px solid currentColor;font-weight:700;font-size:.85rem;padding:0 8px}
+.player .prog{height:3px;background:rgba(255,255,255,.25);border-radius:3px;margin-top:6px;overflow:hidden}
+.player .prog i{display:block;height:100%;width:0;background:var(--on-brand);transition:width .3s}
+.player .sleep-on{color:var(--on-brand);font-size:.7rem;font-weight:700}
+
+/* ---------- sheets & overlays ---------- */
+.scrim{position:fixed;inset:0;background:rgba(20,12,4,.38);z-index:40;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--surface);border-radius:20px 20px 0 0;box-shadow:var(--shadow);
+  padding:8px 16px calc(16px + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto;max-width:720px;margin:0 auto;animation:up .22s ease}
+@keyframes up{from{transform:translateY(40%);opacity:.4}}
+.sheet .grab{width:40px;height:5px;border-radius:5px;background:var(--line);margin:2px auto 10px}
+.sheet h2{font-size:1.05rem;margin:4px 0 12px;font-weight:700}
+.colors{display:flex;gap:12px;align-items:center;margin:4px 0 14px;flex-wrap:wrap}
+.colors button{width:38px;height:38px;border-radius:999px;border:2px solid var(--line)}
+.colors button.on{border-color:var(--ink)}
+.colors .clear{display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.actions{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.actions button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 2px;border-radius:12px;font-size:.75rem;font-weight:600}
+.actions button:active{background:var(--surface-2)}
+.full{position:fixed;inset:0;z-index:45;background:var(--bg);overflow-y:auto;padding-top:env(safe-area-inset-top);animation:up .22s ease}
+.full .bar{position:sticky;top:0;background:var(--bg);display:flex;align-items:center;gap:8px;padding:8px 10px;z-index:2;max-width:720px;margin:0 auto}
+.full .bar h2{flex:1;margin:0;font-size:1.05rem;text-align:center}
+.full .inner{max-width:720px;margin:0 auto;padding:0 16px 40px}
+
+/* book picker */
+.seg{display:flex;background:var(--surface-2);border-radius:999px;padding:3px;margin:4px 0 12px}
+.seg button{flex:1;height:36px;border-radius:999px;font-weight:600;font-size:.88rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
+.seg button{font-size:.82rem;padding:0 4px}
+.scope{display:flex;gap:8px;overflow-x:auto;margin:10px -16px 0;padding:0 16px 4px;scrollbar-width:none}
+.scope .chip{flex:none;white-space:nowrap}
+.scope .chip[aria-pressed="true"]{background:var(--brand);color:var(--on-brand)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.field{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--surface);padding:0 14px;font-size:1rem}
+.booklist{list-style:none;margin:0;padding:0}
+.booklist>li>button{width:100%;display:flex;align-items:center;justify-content:space-between;padding:14px 4px;border-bottom:1px solid var(--line);font-size:1.05rem;text-align:left}
+.booklist>li>button .cnt{color:var(--muted);font-size:.8rem}
+.booklist>li.cur>button{color:var(--gold);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;padding:12px 0 16px}
+.grid button{height:52px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-weight:600}
+.grid button.cur{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+
+/* settings */
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.set-row:last-child{border-bottom:0}
+.set-row label{font-weight:500}
+.switch{appearance:none;width:48px;height:28px;border-radius:999px;background:var(--line);position:relative;transition:.2s;flex:none;margin:0}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:999px;background:#fff;transition:.2s;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.switch:checked{background:var(--gold)}
+.switch:checked::after{left:23px}
+.themes{display:flex;gap:10px}
+.themes button{width:46px;height:46px;border-radius:999px;border:2px solid var(--line);font-family:var(--serif);font-weight:700}
+.themes button.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.sizes{display:flex;align-items:center;gap:10px}
+.sizes button{width:46px;height:40px;border-radius:10px;background:var(--surface-2);font-family:var(--serif);font-weight:700}
+select.field{height:42px;max-width:220px}
+
+/* lists */
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line)}
+.list li .main{flex:1;min-width:0;text-align:left}
+.list .ref{font-weight:700;font-size:.92rem}
+.list .txt{font-family:var(--serif);font-size:1rem;line-height:1.5;margin-top:3px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.list .note{font-size:.92rem;margin-top:6px;padding:8px 10px;background:var(--surface-2);border-radius:10px;white-space:pre-wrap}
+.list .date{font-size:.75rem;color:var(--muted);margin-top:4px}
+.dot{width:14px;height:14px;border-radius:99px;flex:none;margin-top:4px}
+.empty{text-align:center;color:var(--muted);padding:48px 16px}
+.empty svg{width:40px;height:40px;color:var(--line);margin-bottom:8px}
+mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px}
+
+/* home */
+.votd{background:linear-gradient(160deg,var(--brand),#2d2317);color:#fdf6e8;border:0}
+:root[data-theme="dark"] .votd{background:linear-gradient(160deg,#3a2e1f,#211a12)}
+.votd .eyebrow{color:#e6cf9f}
+.votd blockquote{margin:6px 0 10px;font-family:var(--serif);font-size:1.3rem;line-height:1.55}
+.votd blockquote b{font-weight:600}
+.votd .ref{font-weight:700;color:#e6cf9f}
+.votd .btn{background:rgba(255,255,255,.14);color:#fdf6e8}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:34px;padding:0 14px;border-radius:999px;background:var(--surface-2);font-size:.88rem;font-weight:600}
+.stat{display:flex;gap:14px}
+.stat div{flex:1;background:var(--surface-2);border-radius:12px;padding:12px}
+.stat b{display:block;font-size:1.5rem;color:var(--brand);font-family:var(--serif)}
+.stat span{font-size:.78rem;color:var(--muted)}
+
+/* more / extras */
+.menu{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:16px}
+.menu li+li{border-top:1px solid var(--line)}
+.menu button,.menu label.mi{width:100%;display:flex;align-items:center;gap:14px;padding:14px 16px;text-align:left;font-size:1rem;cursor:pointer}
+.menu svg{color:var(--gold)}
+.menu .chev{margin-left:auto;color:var(--muted);width:18px;height:18px}
+.prose{font-family:var(--serif);font-size:calc(var(--fs) * .9);line-height:1.65}
+.prose h1{font-size:1.6em;color:var(--brand);text-align:center;margin:24px 0 10px}
+.prose h2{font-size:1.1em;color:var(--gold);margin:22px 0 6px}
+.prose p{margin:.5em 0}
+.prose hr{border:0;text-align:center;margin:18px 0}
+.prose hr::after{content:"\2666";color:var(--gold)}
+.prose img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+.prose figure{margin:10px 0}
+.prose .map-sub,.prose .tp-sub{text-align:center;font-style:italic;color:var(--gold)}
+.prose .map-book,.prose .tp-editor{text-align:center;color:var(--muted);letter-spacing:.08em;font-size:.8em}
+.prose .tp-title{font-size:2em;margin-top:30px}.prose .tp-name{text-align:center;font-weight:700}
+.prose .map-caption{font-size:.92em}
+
+/* welcome */
+#welcome{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}
+#welcome .box{max-width:420px;text-align:center}
+#welcome img{width:96px;height:96px;border-radius:22px;box-shadow:var(--shadow)}
+#welcome h1{font-family:var(--serif);color:var(--brand);font-size:2rem;margin:18px 0 6px}
+#welcome p{color:var(--muted);line-height:1.5}
+#welcome .err{color:var(--danger);font-weight:600}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tab-h) + env(safe-area-inset-bottom) + 20px);z-index:70;background:var(--ink);color:var(--bg);
+  padding:10px 18px;border-radius:999px;font-size:.9rem;font-weight:600;box-shadow:var(--shadow);animation:fade .2s;max-width:90vw}
+textarea.field{height:auto;min-height:160px;padding:12px 14px;line-height:1.5;resize:vertical}
+</style>
+</head>
+<body>
+
+<div id="welcome" hidden>
+  <div class="box">
+    <img src="icons/icon-192.png" alt="">
+    <h1>Good Fruit Bible</h1>
+    <p>Open your <b>Good Fruit Version</b> ebook (.epub) once. It's saved on this phone only, so the app then works offline, without the file.</p>
+    <p><label class="btn primary" style="min-height:50px;padding:0 24px;cursor:pointer">
+      <svg viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v15H6.5A2.5 2.5 0 0 0 4 20.5 2.5 2.5 0 0 0 6.5 23H19"/></svg>
+      Choose the .epub file
+      <input type="file" id="epubInput" accept=".epub,application/epub+zip" class="sr">
+    </label></p>
+    <p id="welcomeMsg" aria-live="polite"></p>
+  </div>
+</div>
+
+<main>
+  <section class="view" id="view-home" hidden><div class="page" id="homePage"></div></section>
+
+  <section class="view" id="view-read" hidden>
+    <div class="rhead" id="rhead"><div class="bar">
+      <button class="pill" id="refBtn" aria-label="Choose book and chapter"><span id="refLabel">Genesis 1</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+      <span class="pill ver" id="verLabel">GFV</span>
+      <span class="spacer"></span>
+      <button class="icon-btn" id="listenBtn" aria-label="Listen to this chapter"><svg viewBox="0 0 24 24"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 15a2 2 0 0 1-2 2h-1v-6h1a2 2 0 0 1 2 2zM3 15a2 2 0 0 0 2 2h1v-6H5a2 2 0 0 0-2 2z"/></svg></button>
+      <button class="icon-btn" id="searchInBtn" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+      <button class="icon-btn" id="aaBtn" aria-label="Text and display settings" style="font-family:var(--serif);font-weight:700;font-size:1.15rem">Aa</button>
+    </div></div>
+    <article class="chapter" id="chapter" aria-live="off"></article>
+  </section>
+
+  <section class="view" id="view-search" hidden><div class="page">
+    <h1>Search</h1>
+    <input class="field" id="q" type="search" placeholder="Words, or a reference like John 3:16" autocomplete="off" enterkeyhint="search">
+    <div class="scope" id="scope"></div>
+    <div id="results"></div>
+  </div></section>
+
+  <section class="view" id="view-saved" hidden><div class="page">
+    <h1>Saved</h1>
+    <div class="seg" id="savedSeg">
+      <button data-k="hl" aria-pressed="true">Highlights</button><button data-k="bm" aria-pressed="false">Bookmarks</button><button data-k="nt" aria-pressed="false">Notes</button><button data-k="hi" aria-pressed="false">History</button>
+    </div>
+    <div id="savedList"></div>
+  </div></section>
+
+  <section class="view" id="view-more" hidden><div class="page" id="morePage"></div></section>
+</main>
+
+<button class="navfab prev" id="prevBtn" aria-label="Previous chapter" hidden><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+<button class="navfab next" id="nextBtn" aria-label="Next chapter" hidden><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+
+<div class="player" id="player" hidden>
+  <div class="top">
+    <div style="flex:1;min-width:0">
+      <div class="ref" id="plRef">Genesis 1</div>
+      <div class="sub" id="plSub">Verse 1 of 31</div>
+    </div>
+    <span class="sleep-on" id="plSleep" hidden></span>
+    <button class="icon-btn" id="plMore" aria-label="Voice and sleep timer"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    <button class="icon-btn" id="plClose" aria-label="Stop and close player"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  </div>
+  <div class="ctl">
+    <button class="speed" id="plSpeed" aria-label="Playback speed">1×</button>
+    <button class="icon-btn" id="plPrevCh" aria-label="Previous chapter"><svg viewBox="0 0 24 24"><path d="M19 20 9 12l10-8zM5 19V5"/></svg></button>
+    <button class="icon-btn" id="plBack" aria-label="Previous verse"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+    <button class="icon-btn play" id="plPlay" aria-label="Play"><svg viewBox="0 0 24 24" id="plIcon"><path d="M8 5v14l11-7z"/></svg></button>
+    <button class="icon-btn" id="plFwd" aria-label="Next verse"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+    <button class="icon-btn" id="plNextCh" aria-label="Next chapter"><svg viewBox="0 0 24 24"><path d="m5 4 10 8-10 8zM19 5v14"/></svg></button>
+    <span style="width:52px"></span>
+  </div>
+  <div class="prog"><i id="plProg"></i></div>
+</div>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="home"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+  <button data-tab="read"><svg viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>Bible</button>
+  <button data-tab="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search</button>
+  <button data-tab="saved"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Saved</button>
+  <button data-tab="more"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>More</button>
+</nav>
+
+<div id="layer"></div>
+
+<script src="epub.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
