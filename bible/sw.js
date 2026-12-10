@@ -1,5 +1,5 @@
 /* Good Fruit Bible service worker: keeps the app working offline. The book itself lives in IndexedDB on the phone. */
-const CACHE = "gf-bible-v1";
+const CACHE = "gf-bible-v2";
 const SHELL = ["./", "index.html", "app.js", "epub.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"];
 
