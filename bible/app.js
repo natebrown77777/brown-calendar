@@ -33,7 +33,7 @@ const ICON = {
 /* ---------------- storage ---------------- */
 const LS = {
   get(k, d) { try { const v = localStorage.getItem("gfv." + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem("gfv." + k, JSON.stringify(v)); } catch (e) { toast("Couldn't save. Storage may be full."); } },
+  set(k, v) { try { localStorage.setItem("gfv." + k, JSON.stringify(v)); } catch (e) { if (!LS.warned) { LS.warned = true; toast("Couldn't save. Storage may be full or blocked."); } } },
 };
 function idb() {
   return new Promise((res, rej) => {
@@ -708,16 +708,30 @@ async function importEpub(file, replacing) {
   try {
     const data = await GFVEpub.parse(file, status);
     const images = data.images; delete data.images;
-    await idbSet("bible", data); await idbSet("images", images);
-    if (replacing) { toast("Loaded " + data.title); setTimeout(() => location.reload(), 600); return; }
+    let saved = true;
+    try { await idbSet("bible", data); await idbSet("images", images); } catch (e) { saved = false; console.warn(e); }
+    if (replacing && saved) { toast("Loaded " + data.title); setTimeout(() => location.reload(), 600); return; }
     start(data, images);
+    if (!saved) storageNotice();
   } catch (err) {
     console.error(err);
     if (replacing) toast(err.message || "Couldn't read that file.");
     else msg.innerHTML = `<span class="err">${escHTML(err.message || "Couldn't read that file.")}</span>`;
   }
 }
-$("#epubInput").onchange = e => { const f = e.target.files[0]; if (f) importEpub(f); };
+// The phone refused storage (a private/Secret tab, blocked site data, or the page opened as a file rather than from the website).
+// The book still works now, but it can't be kept for next time, so say why and how to fix it.
+function storageNotice() {
+  const local = !/^https?:$/.test(location.protocol);
+  fullPage("Not saved on this phone", h(`<div class="prose" style="font-family:var(--sans);font-size:1rem">
+    <p>Your Bible is open and works now, but this browser won't let it be <b>saved</b>, so you'd have to choose the file again next time.</p>
+    ${local ? `<p>It looks like the app was opened <b>from a file</b> (for example from the zip). Phones block saving for files. Open it from the website instead:</p>`
+      : `<p>This usually happens in a <b>private / Secret tab</b>, or when the browser is set to <b>block site data or cookies</b>. Open it in a normal tab:</p>`}
+    <p><b>natebrown77777.github.io/brown-calendar/bible/</b></p>
+    <p>Then add it to your home screen (Chrome: ⋮ → Install app; Samsung Internet: ≡ → Add page to → Home screen).</p>
+    <p>If it still happens, check the browser's settings: Site settings → Cookies / On-device site data → allow.</p></div>`));
+}
+$("#epubInput").onchange =e => { const f = e.target.files[0]; if (f) importEpub(f); };
 
 function start(data, images) {
   BIBLE = data; INDEX = null;
